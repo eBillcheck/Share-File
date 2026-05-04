@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickShare Noir | Secure Transfer</title>
+    <style>
+        /* Classic Sharp UI Theme */
+        :root {
+            --bg: #000000;
+            --surface: #111111;
+            --border: #333333;
+            --text-main: #ffffff;
+            --text-dim: #888888;
+            --accent: #eeeeee;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace; /* Classic Monospace font */
+            background: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 40px;
+            border: 1px solid var(--border); /* Sharp borders, no rounding */
+            width: 90%;
+            max-width: 450px;
+            text-align: left;
+        }
+
+        h2 {
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 1.5em;
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        p {
+            color: var(--text-dim);
+            font-size: 0.85em;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .upload-section {
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            color: var(--text-dim);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 15px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #cccccc;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: var(--text-dim);
+            border-left: 2px solid var(--border);
+            padding-left: 10px;
+        }
+
+        .receiver-box {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px solid var(--accent);
+            display: none;
+        }
+
+        #fileLink {
+            color: var(--bg);
+            background: var(--text-main);
+            text-decoration: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+
+        #timer {
+            font-size: 0.7em;
+            color: #ff4444;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>QuickShare</h2>
+    <p>Status: Secure Noir Protocol // 6H Expiry</p>
+    
+    <div class="upload-section">
+        <input type="file" id="fileInput">
+    </div>
+    
+    <button id="uploadBtn" onclick="startUpload()">Execute Transfer</button>
+    
+    <div id="status">System Ready...</div>
+
+    <div class="receiver-box" id="receiverArea">
+        <div style="font-size: 0.8em; letter-spacing: 1px;">
+            FILE_INCOMING: <span id="displayFileName" style="color: var(--text-dim);">FILE_NAME</span>
+        </div>
+        <a id="fileLink" href="#" target="_blank">Download_Data</a>
+        <div id="timer"></div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-database-compat.js"></script>
+
+<script>
+    // 1. Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyBigTjLzAjo2yR3ymGQZ4-lL5GkIOYigkM",
+        authDomain: "share-file-86a4d.firebaseapp.com",
+        databaseURL: "https://share-file-86a4d-default-rtdb.firebaseio.com",
+        projectId: "share-file-86a4d",
+        storageBucket: "share-file-86a4d.firebasestorage.app",
+        messagingSenderId: "114836807765",
+        appId: "1:114836807765:web:c0014101e345150011b4dc"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // 2. Cloudinary Config
+    const CLOUD_NAME = "dhdhlcy27";
+    const UPLOAD_PRESET = "ml_default"; 
+
+    // 3. Upload Logic
+    async function startUpload() {
+        const file = document.getElementById('fileInput').files[0];
+        const status = document.getElementById('status');
+        const btn = document.getElementById('uploadBtn');
+
+        if (!file) return alert("NO FILE SELECTED");
+
+        status.innerText = ">> UPLOADING_TO_CLOUD...";
+        btn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('upload_preset', UPLOAD_PRESET);
+
+        try {
+            const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/upload`, {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            
+            if (data.secure_url) {
+                database.ref('liveShare').set({
+                    url: data.secure_url,
+                    name: file.name,
+                    timestamp: Date.now() 
+                });
+                status.innerText = ">> TRANSFER_COMPLETE. EXPIRES_IN_6H.";
+            }
+        } catch (err) {
+            status.innerText = ">> ERROR_IN_PROTOCOL.";
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // 4. Real-time Expiry Logic (6 Hours)
+    database.ref('liveShare').on('value', (snapshot) => {
+        const val = snapshot.val();
+        const receiverArea = document.getElementById('receiverArea');
+        
+        if (val) {
+            const now = Date.now();
+            const sixHours = 6 * 60 * 60 * 1000;
+            
+            if (now - val.timestamp > sixHours) {
+                database.ref('liveShare').remove();
+                receiverArea.style.display = "none";
+            } else {
+                receiverArea.style.display = "block";
+                document.getElementById('fileLink').href = val.url;
+                document.getElementById('displayFileName').innerText = val.name;
+                
+                const remaining = Math.round((sixHours - (now - val.timestamp)) / 60000);
+                document.getElementById('timer').innerText = "AUTO_PURGE_IN: " + remaining + " MIN";
+            }
+        } else {
+            receiverArea.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>
