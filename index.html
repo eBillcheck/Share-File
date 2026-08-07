@@ -3,228 +3,1335 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuickShare Noir | Secure Transfer</title>
+    <title>GEARHEADS Attendance Cloud</title>
+    
+    <!-- PWA Requirements -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+    
+    <!-- SheetJS & jsPDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    
     <style>
-        /* Classic Sharp UI Theme */
-        :root {
-            --bg: #000000;
-            --surface: #111111;
+        /* Import LEMON MILK Font */
+        @import url('https://fonts.cdnfonts.com/css/lemon-milk');
+
+        :root { 
+            --present: #2ecc71; 
+            --absent: #e74c3c; 
+            --primary: #111111; 
+            --accent: #333333;
+            --bg: #121212; 
+            --card-bg: #1e1e1e;
+            --text: #e0e0e0;
+            --text-muted: #9e9e9e;
             --border: #333333;
-            --text-main: #ffffff;
-            --text-dim: #888888;
-            --accent: #eeeeee;
+            --input-bg: #2a2a2a;
+            --title-color: #ffffff;
+            --panel-bg: #181818;
+            --card-hdr-bg: #242424;
+            --card-body-bg: #1a1a1a;
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        body {
-            font-family: 'Courier New', Courier, monospace; /* Classic Monospace font */
-            background: var(--bg);
-            color: var(--text-main);
+        [data-theme="light"] {
+            --primary: #ffffff; 
+            --accent: #dddddd;
+            --bg: #f4f7f6; 
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border: #e0e0e0;
+            --input-bg: #f9f9f9;
+            --title-color: #111111;
+            --panel-bg: #f1f4f5;
+            --card-hdr-bg: #f8f9fa;
+            --card-body-bg: #ffffff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text);
+            padding: 20px 15px; 
+            font-size: 14px; 
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        .container { 
+            max-width: 700px; 
+            margin: auto; 
+            background: var(--card-bg); 
+            padding: 25px; 
+            border: 1px solid var(--border);
+            border-radius: var(--radius); 
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1); 
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .header-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        h2.main-title {
+            font-family: 'LEMON MILK', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--title-color);
+        }
+
+        .header-actions {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 15px;
+            width: 34px;
+            height: 34px;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            margin: 0;
+            color: var(--title-color);
+            transition: var(--transition);
+        }
+        .icon-btn:hover {
+            transform: scale(1.1);
+            background: var(--border);
         }
 
-        .card {
-            background: var(--surface);
-            padding: 40px;
-            border: 1px solid var(--border); /* Sharp borders, no rounding */
-            width: 90%;
-            max-width: 450px;
-            text-align: left;
+        .login-footer { 
+            margin-bottom: 20px; 
+            padding: 25px; 
+            background: var(--panel-bg); 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius);
+            text-align: center; 
         }
 
-        h2 {
-            margin: 0 0 10px 0;
+        .login-footer p {
+            margin-bottom: 15px;
+            color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 4px;
-            font-size: 1.5em;
-            border-bottom: 2px solid var(--accent);
-            display: inline-block;
-            padding-bottom: 5px;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            font-weight: 700;
         }
 
-        p {
-            color: var(--text-dim);
-            font-size: 0.85em;
-            margin-bottom: 30px;
-            text-transform: uppercase;
+        .login-footer input {
+            text-align: center; 
+            max-width: 220px; 
+            margin: 5px auto 15px auto;
+            display: block;
         }
 
-        .upload-section {
+        .login-footer button {
+            background: var(--title-color);
+            color: var(--card-bg);
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+        .login-footer button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        #adminPanel { 
+            display: none; 
+            border-bottom: 1px dashed var(--border); 
+            padding-bottom: 20px; 
+            margin-bottom: 20px; 
+        }
+
+        .controls { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px; 
+            background: var(--panel-bg); 
+            padding: 15px; 
+            border-radius: var(--radius);
             border: 1px solid var(--border);
-            padding: 15px;
-            margin-bottom: 20px;
+            margin-bottom: 15px; 
         }
 
-        input[type="file"] {
-            width: 100%;
-            color: var(--text-dim);
-            background: transparent;
-            border: none;
-            cursor: pointer;
+        .input-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 6px;
         }
 
-        button {
-            background: var(--accent);
-            color: var(--bg);
-            border: none;
-            padding: 15px;
-            width: 100%;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.9em;
+        .checkbox-group-mobile {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            grid-column: span 2;
+            margin-top: 5px;
+        }
+
+        label { 
+            font-weight: 700;
+            font-size: 11px; 
             text-transform: uppercase;
-            transition: background 0.2s;
+            letter-spacing: 0.5px;
+            color: var(--text-muted); 
         }
 
-        button:hover {
-            background: #cccccc;
+        input, select { 
+            background: var(--input-bg);
+            color: var(--text);
+            padding: 10px 12px; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: 13px; 
+            outline: none;
+            width: 100%; 
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+        }
+        
+        .checkbox-container { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            cursor: pointer; 
+            color: var(--text); 
+            font-size: 12px;
+            font-weight: 700; 
         }
 
-        #status {
+        .checkbox-container input {
+            width: 16px;
+            height: 16px;
+            accent-color: #3498db;
+            cursor: pointer;
+        }
+        
+        .action-grid { 
+            display: flex; 
+            flex-wrap: nowrap;
+            gap: 6px; 
+            margin-bottom: 15px; 
+            overflow-x: auto;
+            padding-bottom: 5px; 
+        }
+
+        .btn-sort { 
+            flex: 1;
+            min-width: max-content;
+            padding: 10px 12px; 
+            border: 1px solid var(--border); 
+            background: var(--panel-bg); 
+            color: var(--text-muted);
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 11px; 
+            text-transform: uppercase;
+            font-weight: 800; 
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+        }
+
+        .btn-sort:hover {
+            background: var(--border);
+        }
+
+        .btn-sort.active { 
+            background: var(--title-color); 
+            color: var(--card-bg); 
+            border-color: var(--title-color);
+        }
+        
+        .list-header { 
+            display: flex; 
+            background: var(--panel-bg); 
+            padding: 12px 10px; 
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0; 
+        }
+
+        .list-body-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            background: var(--panel-bg);
+            margin-bottom: 15px;
+        }
+
+        .list-row { 
+            display: flex; 
+            align-items: center; 
+            padding: 12px 10px; 
+            border-bottom: 1px solid var(--border); 
+        }
+        
+        .list-row:last-child { border-bottom: none; }
+
+        .col-sn { width: 10%; color: var(--text-muted); font-weight: 700; text-align: center; font-size: 12px; } 
+        .col-info { width: 55%; display: flex; flex-direction: column; gap: 2px; }
+        .col-status { width: 35%; display: flex; justify-content: flex-end; gap: 12px; }
+
+        .focus-main { font-size: 13px; font-weight: 700; color: var(--title-color); } 
+        .focus-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); } 
+        
+        .radio-btn { 
+            cursor: pointer; 
+            font-weight: 800; 
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            user-select: none;
+            font-size: 12px;
+        }
+
+        .radio-btn input { accent-color: var(--title-color); cursor: pointer; transform: scale(1.1); }
+        .radio-btn-p { color: var(--present); }
+        .radio-btn-a { color: var(--absent); }
+
+        .btn-submit { 
+            background: var(--title-color); 
+            color: var(--card-bg); 
+            border: none; 
+            border-radius: 8px;
+            padding: 14px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%; 
+            font-size: 13px; 
+            transition: var(--transition);
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .section-box {
             margin-top: 20px;
-            font-size: 0.8em;
-            color: var(--text-dim);
-            border-left: 2px solid var(--border);
-            padding-left: 10px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
         }
 
-        .receiver-box {
-            margin-top: 40px;
-            padding: 20px;
-            border: 1px solid var(--accent);
-            display: none;
+        .section-title {
+            font-size: 14px; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: var(--title-color);
         }
 
-        #fileLink {
-            color: var(--bg);
-            background: var(--text-main);
-            text-decoration: none;
-            padding: 10px 20px;
-            font-weight: bold;
-            display: inline-block;
-            margin-top: 15px;
-            font-size: 0.8em;
+        .history-card { 
+            background: var(--card-bg); 
+            border: 1px solid var(--border); 
+            border-radius: 8px;
+            margin-bottom: 10px; 
+            overflow: hidden;
+        }
+
+        .card-header { 
+            padding: 12px; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: var(--card-hdr-bg);
+            font-weight: 700; 
+        }
+
+        .card-body { 
+            padding: 12px; 
+            display: none; 
+            background: var(--card-body-bg); 
+            border-top: 1px solid var(--border); 
+        }
+        
+        .btn-edit { 
+            background: var(--input-bg); 
+            color: var(--text); 
+            border: 1px solid var(--border);
+            border-radius: 4px; 
+            padding: 4px 10px; 
+            font-size: 10px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            text-transform: uppercase;
+        }
+        
+        .btn-copy {
+            background: #f1c40f; 
+            color: #111; 
+            border: none;
+            border-radius: 4px; 
+            padding: 4px 10px; 
+            font-size: 10px; 
+            cursor: pointer; 
+            font-weight: 800; 
             text-transform: uppercase;
         }
 
-        #timer {
-            font-size: 0.7em;
-            color: #ff4444;
-            margin-top: 10px;
+        /* NEW WA BUTTON CSS */
+        .btn-wa {
+            background: #25D366; 
+            color: #ffffff; 
+            border: none;
+            border-radius: 4px; 
+            padding: 4px 10px; 
+            font-size: 10px; 
+            cursor: pointer; 
+            font-weight: 800; 
             text-transform: uppercase;
+            transition: opacity 0.2s;
+        }
+        .btn-wa:hover { opacity: 0.8; }
+
+        .btn-delete { 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 14px; 
+            color: var(--text-muted); 
+            padding: 0 5px;
+        }
+        .btn-delete:hover { color: var(--absent); }
+
+        .view-toggle { 
+            background: var(--input-bg); 
+            color: var(--text);
+            border: 1px solid var(--border); 
+            border-radius: 4px;
+            padding: 4px 8px; 
+            font-size: 10px; 
+            cursor: pointer; 
+            float: right; 
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .tag { 
+            display: inline-block; 
+            padding: 4px 8px; 
+            margin: 3px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            border-radius: 4px;
+        }
+        .p-tag { background: rgba(46, 125, 50, 0.15); color: #2e7d32; border: 1px solid rgba(76, 175, 80, 0.3); }
+        .a-tag { background: rgba(198, 40, 40, 0.15); color: #c62828; border: 1px solid rgba(244, 67, 54, 0.3); }
+        
+        [data-theme="dark"] .p-tag { color: #81c784; }
+        [data-theme="dark"] .a-tag { color: #e57373; }
+
+        .type-badge { 
+            color: var(--card-bg); 
+            background: #3498db;
+            padding: 2px 6px; 
+            font-size: 9px; 
+            font-weight: 800; 
+            text-transform: uppercase;
+            border-radius: 4px;
+            display: inline-block; 
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); display: none; justify-content: center; align-items: center; 
+            z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--card-bg); padding: 25px; border-radius: var(--radius);
+            width: 90%; max-width: 400px; border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .btn-download-popup {
+            background: #3498db; color: white; border: none; padding: 12px;
+            border-radius: 8px; cursor: pointer; font-weight: 800;
+            text-transform: uppercase; width: 100%; font-size: 12px;
+            letter-spacing: 1px; margin-top: 10px;
+        }
+        
+        .see-more-link {
+            font-size: 11px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            color: #3498db; 
+            text-transform: uppercase;
+            transition: opacity 0.2s;
+        }
+        .see-more-link:hover { opacity: 0.7; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); border-radius: 10px;}
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        @media (max-width: 480px) {
+            body { padding: 10px 6px; }
+            .container { padding: 15px 12px; }
+            .controls { grid-template-columns: 1fr; padding: 12px; }
+            h2.main-title { font-size: 20px; }
+            .action-grid .btn-sort { font-size: 10px; padding: 8px 10px; }
+            .btn-edit, .btn-copy, .btn-wa { font-size: 9px; padding: 5px 8px; } 
+        }
+        
+        .app-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
-<body>
+<body data-theme="dark">
 
-<div class="card">
-    <h2>QuickShare</h2>
-    <p>Status: Secure Noir Protocol // 6H Expiry</p>
-    
-    <div class="upload-section">
-        <input type="file" id="fileInput">
+<div class="container" id="mainContainer">
+    <div class="header-area">
+        <h2 class="main-title">GEARHEADS</h2>
+        <div class="header-actions">
+            <button class="icon-btn" id="logoutBtn" onclick="window.logout()" title="Logout" style="display: none;">🚪</button>
+            <button class="icon-btn" id="themeToggleBtn" onclick="window.toggleTheme()" title="Switch Theme">🌓</button>
+        </div>
+    </div>
+
+    <div class="login-footer" id="loginBox">
+        <p>Login to add or edit attendance</p>
+        <input type="password" id="adminPass" placeholder="Enter PIN" style="text-align: center; max-width: 250px; margin-bottom: 12px;">
+        <button onclick="window.login()" style="padding: 10px 24px; border: none; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; cursor: pointer;">Quick Login</button>
+    </div>
+
+    <div id="adminPanel">
+        <div class="controls">
+            <div class="input-group">
+                <label>Class Date</label>
+                <input type="date" id="classDate">
+            </div>
+            <div class="input-group">
+                <label>Subject</label>
+                <select id="subject">
+                    <option value="" disabled selected>Select subject...</option>
+                    <option value="UHV (Universal Human Values)">UHV (Universal Human Values)</option>
+                    <option value="Basic Electronics Engineering">Basic Electronics Engineering</option>
+                    <option value="Mechanics of Deformable Solids">Mechanics of Deformable Solids</option>
+                    <option value="Engineering Mechanics">Engineering Mechanics</option>
+                    <option value="Mathematics-3">Mathematics-3</option>
+                    <option value="Applied Thermodynamics">Applied Thermodynamics</option>
+                    <option value="Environmental Science">Environmental Science</option>
+                    <option value="Mechanics of Deformable Solids Lab">Mechanics of Deformable Solids Lab</option>
+                    <option value="Engineering Mechanics Lab">Engineering Mechanics Lab</option>
+                    <option value="Applied Thermodynamics Lab">Applied Thermodynamics Lab</option>
+                    <option value="Basic Electronics Engineering Lab">Basic Electronics Engineering Lab</option>
+                    <option value="Seminar / Presentation">Seminar / Presentation</option>
+                    <option value="Mentor / Mentee">Mentor / Mentee</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+            
+            <div class="checkbox-group-mobile">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="isExtraLecture">
+                    <span>Extra Lecture</span>
+                </label>
+                <label class="checkbox-container" style="color: #3498db;">
+                    <input type="checkbox" id="includeEE" onchange="window.renderList()">
+                    <span>Include (EE)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="action-grid">
+            <button id="sortName" class="btn-sort" onclick="window.updateView('name')">Sort by Name</button>
+            <button id="sortCode" class="btn-sort active" onclick="window.updateView('id')">Sort by Roll No</button>
+            <button type="button" class="btn-sort" onclick="window.markAll('P')" style="color: var(--present);">Mark All Present</button>
+            <button type="button" class="btn-sort" onclick="window.markAll('A')" style="color: var(--absent);">Mark All Absent</button>
+        </div>
+        
+        <div class="input-group" style="margin-bottom: 12px;">
+            <input type="text" id="searchStudent" placeholder="🔍 Search student by name or roll no..." onkeyup="window.filterStudentList()">
+        </div>
+
+        <div class="list-header">
+            <div class="col-sn">SN</div>
+            <div class="col-info">Student Details</div>
+            <div class="col-status" style="justify-content: flex-end; padding-right: 15px;">Status</div>
+        </div>
+        
+        <div class="list-body-container">
+            <div id="listBody"></div>
+        </div>
+
+        <button type="button" class="btn-submit" id="mainSaveBtn" onclick="window.pushToCloud()">Finalize & Save</button>
+    </div>
+
+    <div class="section-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 class="section-title" style="margin:0;">Recent Logs</h3>
+            <span class="see-more-link" onclick="window.openFullHistory()">See More ➔</span>
+        </div>
+        <div id="recentLogsView" style="color: var(--text-muted); text-align: center; padding: 15px 0; font-weight: bold;">Loading logs...</div>
+    </div>
+
+    <div class="section-box" id="downloadSection" style="display: none; text-align: center; padding: 20px;">
+        <h3 class="section-title" style="margin-bottom: 15px;">Generate Report</h3>
+        <button class="btn-download-popup" style="width: auto; padding: 12px 30px; margin: 0;" onclick="window.openDownloadModal()">⬇ Download</button>
     </div>
     
-    <button id="uploadBtn" onclick="startUpload()">Execute Transfer</button>
-    
-    <div id="status">System Ready...</div>
-
-    <div class="receiver-box" id="receiverArea">
-        <div style="font-size: 0.8em; letter-spacing: 1px;">
-            FILE_INCOMING: <span id="displayFileName" style="color: var(--text-dim);">FILE_NAME</span>
-        </div>
-        <a id="fileLink" href="#" target="_blank">Download_Data</a>
-        <div id="timer"></div>
+    <div class="app-footer">
+        &copy; 2026 All Rights Reserved for GEARHEADS.
     </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.10.0/firebase-database-compat.js"></script>
+<div class="container" id="historyContainer" style="display: none;">
+    <div class="header-area">
+        <button class="icon-btn" onclick="window.closeFullHistory()" style="position: absolute; left: 0;" title="Back">🔙</button>
+        <h2 class="main-title">ALL HISTORY</h2>
+    </div>
 
-<script>
-    // 1. Firebase Config
+    <div class="section-box" style="margin-top: 0;">
+        <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+            <select id="filterHistorySubject" onchange="window.renderFullHistory()" style="flex:1;">
+                <option value="">All Subjects</option>
+                <option value="UHV (Universal Human Values)">UHV</option>
+                <option value="Basic Electronics Engineering">Basic Electronics</option>
+                <option value="Mechanics of Deformable Solids">MDS</option>
+                <option value="Engineering Mechanics">Engg Mechanics</option>
+                <option value="Mathematics-3">Maths-3</option>
+                <option value="Applied Thermodynamics">ATD</option>
+                <option value="Environmental Science">EVS</option>
+                <option value="Mechanics of Deformable Solids Lab">MDS Lab</option>
+                <option value="Engineering Mechanics Lab">EM Lab</option>
+                <option value="Applied Thermodynamics Lab">ATD Lab</option>
+                <option value="Basic Electronics Engineering Lab">BEE Lab</option>
+                <option value="Seminar / Presentation">Seminar</option>
+                <option value="Mentor / Mentee">Mentor/Mentee</option>
+                <option value="Others">Others</option>
+            </select>
+            <input type="date" id="filterDate" onchange="window.renderFullHistory()" style="max-width: 130px;">
+        </div>
+        <div id="fullLogsView" style="color: var(--text-muted); text-align: center; padding: 20px 0; font-weight: bold;">Loading logs...</div>
+    </div>
+    
+    <div class="app-footer">
+        &copy; 2026 All Rights Reserved for GEARHEADS.
+    </div>
+</div>
+
+<div class="modal-overlay" id="downloadModal">
+    <div class="modal-content">
+        <h3 class="section-title" style="text-align: center; margin-bottom: 20px;">Download Options</h3>
+        
+        <div class="input-group" style="margin-bottom: 15px;">
+            <label>Select Subject</label>
+            <select id="modalSubject">
+                <option value="UHV (Universal Human Values)">UHV (Universal Human Values)</option>
+                <option value="Basic Electronics Engineering">Basic Electronics Engineering</option>
+                <option value="Mechanics of Deformable Solids">Mechanics of Deformable Solids</option>
+                <option value="Engineering Mechanics">Engineering Mechanics</option>
+                <option value="Mathematics-3">Mathematics-3</option>
+                <option value="Applied Thermodynamics">Applied Thermodynamics</option>
+                <option value="Environmental Science">Environmental Science</option>
+                <option value="Mechanics of Deformable Solids Lab">Mechanics of Deformable Solids Lab</option>
+                <option value="Engineering Mechanics Lab">Engineering Mechanics Lab</option>
+                <option value="Applied Thermodynamics Lab">Applied Thermodynamics Lab</option>
+                <option value="Basic Electronics Engineering Lab">Basic Electronics Engineering Lab</option>
+                <option value="Seminar / Presentation">Seminar / Presentation</option>
+                <option value="Mentor / Mentee">Mentor / Mentee</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
+        
+        <div class="input-group" style="margin-bottom: 15px;">
+            <label>Select Month</label>
+            <input type="month" id="modalMonth">
+        </div>
+        
+        <div class="input-group" style="margin-bottom: 20px;">
+            <label>Select Format</label>
+            <select id="modalFormat">
+                <option value="pdf">📄 PDF Document</option>
+                <option value="excel">📊 Excel Sheet</option>
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-sort" style="flex: 1; border-color: var(--border);" onclick="window.closeDownloadModal()">Cancel</button>
+            <button class="btn-download-popup" style="flex: 1; margin: 0;" onclick="window.executeDownload()">Generate</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
     const firebaseConfig = {
-        apiKey: "AIzaSyBigTjLzAjo2yR3ymGQZ4-lL5GkIOYigkM",
-        authDomain: "share-file-86a4d.firebaseapp.com",
-        databaseURL: "https://share-file-86a4d-default-rtdb.firebaseio.com",
-        projectId: "share-file-86a4d",
-        storageBucket: "share-file-86a4d.firebasestorage.app",
-        messagingSenderId: "114836807765",
-        appId: "1:114836807765:web:c0014101e345150011b4dc"
+      apiKey: "AIzaSyBxDdaeuRPuiDO2JYHFNfLzr7HcnzmrgAc",
+      authDomain: "me-attendance-dbe63.firebaseapp.com",
+      databaseURL: "https://me-attendance-dbe63-default-rtdb.firebaseio.com",
+      projectId: "me-attendance-dbe63",
+      storageBucket: "me-attendance-dbe63.firebasestorage.app",
+      messagingSenderId: "227683930891",
+      appId: "1:227683930891:web:fddd8b6d11bc9ef98c880e"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const database = firebase.database();
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
 
-    // 2. Cloudinary Config
-    const CLOUD_NAME = "dhdhlcy27";
-    const UPLOAD_PRESET = "ml_default"; 
+    let highlightMode = 'id', isAdmin = false, editingKey = null, loadedPres = [], globalLogs = {};
+    
+    const meStudents = [
+        {id: "B2555R10102001", name: "ABHISHEK KUMAR"}, {id: "B2555R10102002", name: "SANJEEV KUMAR"},
+        {id: "B2555R10102005", name: "SATEESH KUMAR CHAUDHARI"}, {id: "B2555R10102006", name: "AJEET SINGH"},
+        {id: "B2555R10102007", name: "KARAN KUMAR VERMA"}, {id: "B2555R10102008", name: "SHIVENDRA PRATAP VERMA"},
+        {id: "B2555R10102010", name: "VIJESH RAGHUVANSHI"}, {id: "B2555R10102011", name: "AMAR VERMA"},
+        {id: "B2555R10102012", name: "AMOL PANDEY"}, {id: "B2555R10102013", name: "KISHAN VERMA"},
+        {id: "B2555R10102014", name: "ANSHIL VISHWAKARMA"}, {id: "B2555R10102017", name: "RAHUL SAKET"},
+        {id: "B2555R10102018", name: "VINAY CHAUDHARY"}, {id: "B2555R10102019", name: "SANDHYA PRAJAPATI"},
+        {id: "B2555R10102020", name: "SATYAM YADAV"}, {id: "B2555R10102021", name: "GAURAV KUSHWAHA"},
+        {id: "B2555R10102022", name: "DURGESH PRAJAPATI"}, {id: "B2555R10102023", name: "SACHIN KUSHWAHA"},
+        {id: "B2555R10102024", name: "SINGH SEJAL VIJAY"}, {id: "B2555R10102025", name: "ARYAN SINGH"},
+        {id: "B2555R10102026", name: "AMAN KUSHWAHA"}, {id: "B2555R10102027", name: "AMAN VISHWAKARMA"},
+        {id: "B2555R10102028", name: "SAHIL SAKET"}, {id: "B2555R10102029", name: "LUCKY VERMA"},
+        {id: "B2555R10102030", name: "ANSH DAHIYA"}, {id: "B2555R10102031", name: "AJAY KUMAR CHAUDHARY"},
+        {id: "B2555R10102033", name: "PRIYANSHU KUSHWAHA"}, {id: "B2555R10102034", name: "ABHISHEK PRAJAPATI"},
+        {id: "B2555R10102035", name: "SUMIT KUSHWAHA"}, {id: "B2555R10102037", name: "ADITYA SINGH GAUTAM"},
+        {id: "B2555R10102038", name: "SANJU AHIRWAR"}, {id: "B2555R10102039", name: "PARTH SONI"},
+        {id: "B2555R10102041", name: "HARISHANKAR PATEL"}, {id: "B2555R10102042", name: "ANUJ BARMAN"},
+        {id: "B2555R10102043", name: "MOHIT BANSAL"}, {id: "B2555R10102044", name: "RAHUL KUSHWAHA"},
+        {id: "B2555R10102046", name: "SHREYESH SINGH"}, {id: "B2555R10102047", name: "LAKKI MOHAMMAD"},
+        {id: "B2555R10102048", name: "ANAND SAHU"}, {id: "B2555R10102049", name: "SHIVAM KUSHWAHA"}
+    ];
 
-    // 3. Upload Logic
-    async function startUpload() {
-        const file = document.getElementById('fileInput').files[0];
-        const status = document.getElementById('status');
-        const btn = document.getElementById('uploadBtn');
+    const eeStudents = [
+        {id: "B2555R10103002", name: "DIPAK KUMAR"}, {id: "B2555R10103003", name: "VIVEK YADAV"},
+        {id: "B2555R10103004", name: "YUVRAJ SAHU"}, {id: "B2555R10103005", name: "SHIVAM RAJAK"},
+        {id: "B2555R10103006", name: "AVADH RAJ SAHU"}, {id: "B2555R10103007", name: "SACHIN KUSHWAHA"},
+        {id: "B2555R10103008", name: "DINKAR SONDHIYA"}, {id: "B2555R10103009", name: "GAURAV CHAURASIYA"},
+        {id: "B2555R10103010", name: "SATYAM SONI"}, {id: "B2555R10103011", name: "VISHWAJEET SINGH"},
+        {id: "B2555R10103012", name: "AYUSH RAJAK"}, {id: "B2555R10103015", name: "PRINSU SINGH"},
+        {id: "B2555R10103016", name: "SHUBHAM GAUTAM"}, {id: "B2555R10103017", name: "SHIVANSHU CHAUDHARI"},
+        {id: "B2555R10103018", name: "ARUN KUSHWAHA"}, {id: "B2555R10103019", name: "UTRESH SAKET"},
+        {id: "B2555R10103021", name: "RINKU PRAJAPATI"}, {id: "B2555R10103022", name: "ABHISHEK SONI"},
+        {id: "B2555R10103023", name: "DEVANSI SINGH"}, {id: "B2555R10103024", name: "ATUL KUSHWAHA"},
+        {id: "B2555R10103025", name: "JAGBEER YADAV"}, {id: "B2555R10103026", name: "SUJEET KUMAR"},
+        {id: "B2555R10103027", name: "AMIT KUMAR PRAJAPATI"}, {id: "B2555R10103028", name: "VIVEK CHAUDHARY"},
+        {id: "B2555R10103030", name: "AJAY TRIPATHI"}, {id: "B2555R10103034", name: "ABHAY SINGH"},
+        {id: "B2555R10103035", name: "PRAKASH DOHAR"}, {id: "B2555R10103036", name: "AMIT PATEL"},
+        {id: "B2555R10103037", name: "ANIKET RAJAK"}, {id: "B2555R10103038", name: "PRANSHU PAL"},
+        {id: "B2555R10103039", name: "NITESH KUMAR VERMA"}, {id: "B2555R10103040", name: "SAGAR PATEL"},
+        {id: "B2555R10103041", name: "ARPIT SAHU"}, {id: "B2555R10103042", name: "ANSH SINGH"},
+        {id: "B2555R10103043", name: "SACHIN SAHU"}, {id: "B2555R10103044", name: "ASTITVA DWIVEDI"},
+        {id: "B2555R10103048", name: "SHITESH KUSHWAHA"}
+    ];
 
-        if (!file) return alert("NO FILE SELECTED");
+    let students = [];
 
-        status.innerText = ">> UPLOADING_TO_CLOUD...";
-        btn.disabled = true;
+    window.onload = () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('classDate').value = today;
+        window.updateView('id');
+        fetchHistory();
+        
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.body.setAttribute('data-theme', savedTheme);
 
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('upload_preset', UPLOAD_PRESET);
-
-        try {
-            const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/upload`, {
-                method: 'POST',
-                body: formData
-            });
-            const data = await response.json();
-            
-            if (data.secure_url) {
-                database.ref('liveShare').set({
-                    url: data.secure_url,
-                    name: file.name,
-                    timestamp: Date.now() 
-                });
-                status.innerText = ">> TRANSFER_COMPLETE. EXPIRES_IN_6H.";
-            }
-        } catch (err) {
-            status.innerText = ">> ERROR_IN_PROTOCOL.";
-        } finally {
-            btn.disabled = false;
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            isAdmin = true;
+            document.getElementById('adminPanel').style.display = "block";
+            document.getElementById('loginBox').style.display = "none";
+            document.getElementById('logoutBtn').style.display = "flex"; 
+            document.getElementById('downloadSection').style.display = "block"; 
         }
+    };
+
+    window.login = () => {
+        const pass = document.getElementById('adminPass').value;
+        if (pass === "aks123") {
+            isAdmin = true;
+            localStorage.setItem('isLoggedIn', 'true'); 
+            document.getElementById('adminPanel').style.display = "block";
+            document.getElementById('loginBox').style.display = "none";
+            document.getElementById('logoutBtn').style.display = "flex"; 
+            document.getElementById('downloadSection').style.display = "block"; 
+            window.renderAllViews(); 
+        } else {
+            alert("Incorrect Password!");
+        }
+    };
+
+    window.logout = () => {
+        isAdmin = false;
+        localStorage.removeItem('isLoggedIn'); 
+        document.getElementById('adminPanel').style.display = "none";
+        document.getElementById('loginBox').style.display = "block";
+        document.getElementById('adminPass').value = ""; 
+        document.getElementById('logoutBtn').style.display = "none"; 
+        document.getElementById('downloadSection').style.display = "none"; 
+        window.renderAllViews();
+    };
+
+    window.toggleTheme = () => {
+        const currentTheme = document.body.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    };
+
+    window.updateView = (mode) => {
+        highlightMode = mode;
+        document.getElementById('sortName').className = (mode === 'name') ? 'btn-sort active' : 'btn-sort';
+        document.getElementById('sortCode').className = (mode === 'id') ? 'btn-sort active' : 'btn-sort';
+        window.renderList();
+    };
+
+    window.markAll = (status) => {
+        students.forEach(s => {
+            const radio = document.querySelector(`input[name="st_${s.id}"][value="${status}"]`);
+            if (radio) radio.checked = true;
+        });
+    };
+
+    window.renderList = () => {
+        const includeEE = document.getElementById('includeEE').checked;
+        students = includeEE ? [...meStudents, ...eeStudents] : [...meStudents];
+
+        if(highlightMode === 'name') students.sort((a,b) => a.name.localeCompare(b.name));
+        else students.sort((a,b) => a.id.localeCompare(b.id));
+
+        const listBody = document.getElementById('listBody');
+        listBody.innerHTML = students.map((s, index) => {
+            const isP = loadedPres.includes(s.id) || loadedPres.includes(s.name);
+            return `<div class="list-row search-item">
+                <div class="col-sn">${index + 1}</div>
+                <div class="col-info">
+                    <span class="${highlightMode==='name'?'focus-main':'focus-sub'} search-text">${s.name}</span>
+                    <span class="${highlightMode==='id'?'focus-main':'focus-sub'} search-text">${s.id}</span>
+                </div>
+                <div class="col-status">
+                    <label class="radio-btn radio-btn-p"><input type="radio" name="st_${s.id}" value="P" ${isP?'checked':''}> P</label>
+                    <label class="radio-btn radio-btn-a"><input type="radio" name="st_${s.id}" value="A" ${!isP?'checked':''}> A</label>
+                </div>
+            </div>`;
+        }).join('');
+    };
+
+    window.filterStudentList = () => {
+        const query = document.getElementById('searchStudent').value.toLowerCase();
+        const rows = document.querySelectorAll('.list-row.search-item');
+        
+        rows.forEach(row => {
+            const text = row.querySelector('.col-info').innerText.toLowerCase();
+            row.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+    };
+
+    window.pushToCloud = () => {
+        const date = document.getElementById('classDate').value;
+        const sub = document.getElementById('subject').value;
+        const isExtra = document.getElementById('isExtraLecture').checked;
+        
+        if(!date) return alert("Please select a date first!");
+        if(!sub) return alert("Please select a subject from the dropdown!");
+        
+        const confirmSave = confirm(`Subject: ${sub}\nDate: ${date}\n\nDo you want to save this record?`);
+        if (!confirmSave) return;
+
+        let pL = [], aL = [];
+        let sortedToSave = [...students].sort((a,b) => a.id.localeCompare(b.id));
+
+        let isValid = true;
+        sortedToSave.forEach(s => {
+            const radio = document.querySelector(`input[name="st_${s.id}"]:checked`);
+            if(!radio) { isValid = false; return; }
+            let entry = { n: s.name, id: s.id, c: s.id.slice(-4) };
+            radio.value === 'P' ? pL.push(entry) : aL.push(entry);
+        });
+
+        if(!isValid) return alert("Attendance has not been marked for some students!");
+
+        const data = { date, sub, isExtra, pL, aL, ts: Date.now() };
+        
+        if(editingKey) {
+            set(ref(database, 'attendance/' + editingKey), data)
+            .then(() => { alert("Updated successfully!"); resetForm(); })
+            .catch(err => alert("Error: " + err.message));
+        } else {
+            push(ref(database, 'attendance'), data)
+            .then(() => { alert("Saved successfully!"); resetForm(); })
+            .catch(err => alert("Error: " + err.message));
+        }
+    };
+
+    function resetForm() {
+        editingKey = null; loadedPres = [];
+        document.getElementById('mainSaveBtn').innerText = "FINALIZE & SAVE";
+        document.getElementById('subject').value = "";
+        document.getElementById('searchStudent').value = "";
+        document.getElementById('isExtraLecture').checked = false;
+        document.getElementById('includeEE').checked = false;
+        window.updateView(highlightMode);
     }
 
-    // 4. Real-time Expiry Logic (6 Hours)
-    database.ref('liveShare').on('value', (snapshot) => {
-        const val = snapshot.val();
-        const receiverArea = document.getElementById('receiverArea');
-        
-        if (val) {
-            const now = Date.now();
-            const sixHours = 6 * 60 * 60 * 1000;
-            
-            if (now - val.timestamp > sixHours) {
-                database.ref('liveShare').remove();
-                receiverArea.style.display = "none";
-            } else {
-                receiverArea.style.display = "block";
-                document.getElementById('fileLink').href = val.url;
-                document.getElementById('displayFileName').innerText = val.name;
-                
-                const remaining = Math.round((sixHours - (now - val.timestamp)) / 60000);
-                document.getElementById('timer').innerText = "AUTO_PURGE_IN: " + remaining + " MIN";
-            }
-        } else {
-            receiverArea.style.display = "none";
-        }
-    });
-</script>
+    function fetchHistory() {
+        onValue(ref(database, 'attendance'), snap => {
+            globalLogs = snap.val() || {};
+            window.renderAllViews();
+        }, error => {
+            console.error(error);
+            const errHtml = `<div style="color:#e57373; padding:15px; text-align:center;"><b>Database Access Denied! Please Login.</b></div>`;
+            document.getElementById('recentLogsView').innerHTML = errHtml;
+            document.getElementById('fullLogsView').innerHTML = errHtml;
+        });
+    }
 
+    window.renderAllViews = () => {
+        window.renderRecentLogs();
+        window.renderFullHistory();
+    };
+
+    const buildCardHTML = (key, item) => {
+        let badgeHTML = item.isExtra ? `<span class="type-badge">Extra Lecture</span>` : "";
+        let displayDate = item.date;
+        if(item.date && item.date.includes('-')) {
+            const parts = item.date.split('-');
+            displayDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return `<div class="history-card">
+            <div class="card-header">
+                ${isAdmin ? `<button class="btn-delete" onclick="window.deleteRec('${key}')">🗑️</button>` : ''}
+                <div style="flex:1; display:flex; justify-content:space-between; align-items:center; margin:0 10px; gap:8px;" onclick="this.parentElement.nextElementSibling.style.display=(this.parentElement.nextElementSibling.style.display==='block'?'none':'block')">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; line-height:1.2;">
+                        ${badgeHTML} 
+                        <b style="word-break: break-word; color:var(--title-color);">${item.sub || 'Blank Subject'}</b>
+                    </div>
+                    <span style="white-space:nowrap; font-size:11px; color:var(--text-muted); font-weight:700;">${displayDate} (${item.pL?item.pL.length:0}P) ▾</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <!-- 🔥 WA SHARE BUTTON ADDED HERE 🔥 -->
+                    <button class="btn-wa" onclick="window.shareToWhatsApp('${key}')" title="Share to WhatsApp">💬 WA</button>
+                    <button class="btn-copy" onclick="window.copyRec('${key}')" title="Copy Text">📋 COPY</button>
+                    ${isAdmin ? `<button class="btn-edit" onclick="window.editRec('${key}')">EDIT</button>` : ''}
+                </div>
+            </div>
+            <div class="card-body">
+                <button class="view-toggle" onclick="window.toggleTags(this)">Show Codes</button>
+                <div style="clear:both; margin-top:10px;"></div>
+                <b style="color:var(--present);">Present:</b><br><div class="p-list" style="margin-top:5px;">${renderTags(item.pL, 'p')}</div><br>
+                <b style="color:var(--absent);">Absent:</b><br><div class="a-list" style="margin-top:5px;">${renderTags(item.aL, 'a')}</div>
+            </div>
+        </div>`;
+    };
+
+    window.renderRecentLogs = () => {
+        const view = document.getElementById('recentLogsView');
+        let keys = Object.keys(globalLogs);
+        if(keys.length === 0) { 
+            view.innerHTML = "<div style='font-weight:bold;'>No records found.</div>"; 
+            return; 
+        }
+        const recentKeys = keys.reverse().slice(0, 3);
+        view.innerHTML = recentKeys.map(key => buildCardHTML(key, globalLogs[key])).join('');
+    };
+
+    window.renderFullHistory = () => {
+        const fDate = document.getElementById('filterDate').value;
+        const fSub = document.getElementById('filterHistorySubject').value;
+        const view = document.getElementById('fullLogsView');
+        
+        let keys = Object.keys(globalLogs);
+        
+        if(fDate) keys = keys.filter(k => globalLogs[k].date === fDate);
+        if(fSub) keys = keys.filter(k => globalLogs[k].sub === fSub);
+        
+        if(keys.length === 0) { 
+            view.innerHTML = "<div style='font-weight:bold;'>No records found.</div>"; 
+            return; 
+        }
+        
+        view.innerHTML = keys.reverse().map(key => buildCardHTML(key, globalLogs[key])).join('');
+    };
+
+    window.openFullHistory = () => {
+        document.getElementById('mainContainer').style.display = 'none';
+        document.getElementById('historyContainer').style.display = 'block';
+        window.scrollTo(0, 0);
+    };
+
+    window.closeFullHistory = () => {
+        document.getElementById('historyContainer').style.display = 'none';
+        document.getElementById('mainContainer').style.display = 'block';
+    };
+
+    window.compressCodes = (codes) => {
+        if(!codes || !codes.length) return "None";
+        let res = [];
+        let prefix = codes[0].substring(0, 2);
+        res.push(codes[0]);
+        for(let i=1; i<codes.length; i++) {
+            if(codes[i].startsWith(prefix)) {
+                res.push(parseInt(codes[i].substring(2), 10)); 
+            } else {
+                res.push(codes[i]);
+                prefix = codes[i].substring(0, 2);
+            }
+        }
+        return res.join(',');
+    };
+
+    // Helper to generate the attendance text block
+    const generateAttendanceText = (key) => {
+        const item = globalLogs[key];
+        if(!item) return "";
+
+        let formattedDate = item.date;
+        if(item.date && item.date.includes('-')) {
+            const dParts = item.date.split('-');
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            formattedDate = `${parseInt(dParts[2], 10)} ${months[parseInt(dParts[1], 10) - 1]} ${dParts[0]}`;
+        }
+
+        const subject = (item.sub && item.sub !== "Blank Subject Name") ? item.sub : "Unknown Subject";
+        const pL = item.pL || [];
+        
+        const meCodes = pL.filter(p => p.id && p.id.includes("10102")).map(p => p.c).sort();
+        const eeCodes = pL.filter(p => p.id && p.id.includes("10103")).map(p => p.c).sort();
+
+        let text = `*Attendance: ${formattedDate}*\n*Subject: ${subject}*\n\n`;
+        text += `*ME* :- ${window.compressCodes(meCodes)}`;
+        
+        if(eeCodes.length > 0) {
+            text += `\n*EE* :- ${window.compressCodes(eeCodes)}`;
+        }
+        return text;
+    };
+
+    window.copyRec = (key) => {
+        const text = generateAttendanceText(key).replace(/\*/g, ''); // Strip bold markdown for simple copy
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Attendance copied to clipboard! 📋");
+        }).catch(err => {
+            alert("Failed to copy: " + err);
+        });
+    };
+
+    // 🔥 NEW WHATSAPP SHARE FUNCTION 🔥
+    window.shareToWhatsApp = (key) => {
+        const text = generateAttendanceText(key);
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(waUrl, '_blank');
+    };
+
+    window.editRec = (key) => {
+        const d = globalLogs[key];
+        if(!d) return;
+        editingKey = key;
+        loadedPres = (d.pL || []).map(p => p.id || p.n);
+        document.getElementById('classDate').value = d.date;
+        document.getElementById('subject').value = d.sub || "";
+        document.getElementById('isExtraLecture').checked = d.isExtra === true;
+        
+        const totalP = (d.pL || []).some(p => p.id && p.id.includes("10103"));
+        const totalA = (d.aL || []).some(a => a.id && a.id.includes("10103"));
+        document.getElementById('includeEE').checked = (totalP || totalA);
+
+        window.closeFullHistory();
+        window.renderList();
+        window.scrollTo({top:0, behavior:'smooth'});
+    };
+
+    window.deleteRec = (k) => { 
+        if(confirm("Delete record permanently?")) {
+            remove(ref(database, 'attendance/' + k));
+        }
+    };
+
+    function renderTags(list, type) { 
+        if(!list) return "None"; 
+        return list.map(item => `<span class="tag ${type}-tag" data-full="${item.n}" data-code="${item.c || '??'}">${item.n}</span>`).join(''); 
+    }
+    
+    window.toggleTags = (btn) => {
+        const body = btn.parentElement;
+        const tags = body.querySelectorAll('.tag');
+        const isCodeMode = btn.innerText === "SHOW NAMES";
+        tags.forEach(t => t.innerText = isCodeMode ? t.getAttribute('data-full') : t.getAttribute('data-code'));
+        btn.innerText = isCodeMode ? "SHOW CODES" : "SHOW NAMES";
+    };
+
+    window.openDownloadModal = () => {
+        const modal = document.getElementById('downloadModal');
+        const monthInput = document.getElementById('modalMonth');
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        monthInput.value = `${yyyy}-${mm}`;
+        modal.style.display = 'flex';
+    };
+
+    window.closeDownloadModal = () => {
+        document.getElementById('downloadModal').style.display = 'none';
+    };
+
+    window.executeDownload = () => {
+        const format = document.getElementById('modalFormat').value;
+        if (format === 'excel') window.exportFilteredToExcel();
+        else if (format === 'pdf') window.exportFilteredToPDF();
+    };
+
+    window.buildMatrixData = () => {
+        const fSub = document.getElementById('modalSubject').value;
+        const fMonthStr = document.getElementById('modalMonth').value; 
+        
+        if (!fMonthStr) {
+            alert("Please select a month!");
+            return null;
+        }
+
+        let keys = Object.keys(globalLogs).filter(k => {
+            const log = globalLogs[k];
+            return log.sub === fSub && log.date && log.date.startsWith(fMonthStr);
+        });
+
+        if(keys.length === 0) {
+            alert("No records found for the selected Subject and Month!");
+            return null;
+        }
+
+        keys.sort((a, b) => globalLogs[a].date.localeCompare(globalLogs[b].date));
+        
+        const [yyyyStr, mmStr] = fMonthStr.split('-');
+        const year = parseInt(yyyyStr, 10);
+        const month = parseInt(mmStr, 10) - 1; 
+        
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const weekdayNames = ["Su", "M", "Tu", "W", "Th", "F", "Sa"];
+        const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthDurationHeader = `1 ${monthNames[month]} - ${totalDaysInMonth} ${monthNames[month]} ${year}`;
+
+        const logsByDateMap = {};
+        keys.forEach(key => {
+            const log = globalLogs[key];
+            const dayNum = parseInt(log.date.split('-')[2], 10);
+            logsByDateMap[dayNum] = log; 
+        });
+
+        window.closeDownloadModal(); 
+        return { year, month, totalDaysInMonth, weekdayNames, monthDurationHeader, logsByDateMap, fSub };
+    };
+
+    window.exportFilteredToExcel = () => {
+        const matrix = window.buildMatrixData();
+        if(!matrix) return; 
+
+        let hasEEData = false;
+        Object.keys(matrix.logsByDateMap).forEach(d => {
+            const l = matrix.logsByDateMap[d];
+            if ((l.pL || []).some(p => p.id && p.id.includes("10103")) || (l.aL || []).some(a => a.id && a.id.includes("10103"))) hasEEData = true;
+        });
+        const activeBaseStudents = hasEEData ? [...meStudents, ...eeStudents] : [...meStudents];
+        activeBaseStudents.sort((a, b) => a.id.localeCompare(b.id));
+
+        const aoaData = [];
+        const row1 = ["", ""];
+        for(let d=1; d<=matrix.totalDaysInMonth; d++) row1.push(d === 1 ? matrix.monthDurationHeader : "");
+        aoaData.push(row1);
+
+        const row2 = ["Roll No", "Student Name"];
+        for(let d=1; d<=matrix.totalDaysInMonth; d++) {
+            const day = new Date(matrix.year, matrix.month, d).getDay();
+            row2.push(matrix.weekdayNames[day]);
+        }
+        aoaData.push(row2);
+
+        const row3 = ["", ""];
+        for(let d=1; d<=matrix.totalDaysInMonth; d++) row3.push(d);
+        aoaData.push(row3);
+
+        activeBaseStudents.forEach(s => {
+            const studentRow = [s.id, s.name];
+            for(let d=1; d<=matrix.totalDaysInMonth; d++) {
+                if(matrix.logsByDateMap[d]) {
+                    const l = matrix.logsByDateMap[d];
+                    if((l.pL || []).map(p=>p.id).includes(s.id)) studentRow.push("P");
+                    else if((l.aL || []).map(a=>a.id).includes(s.id)) studentRow.push("A");
+                    else studentRow.push("");
+                } else studentRow.push("");
+            }
+            aoaData.push(studentRow);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoaData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+        
+        const monthName = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][matrix.month];
+        const safeSubName = matrix.fSub.replace(/[^a-zA-Z0-9]/g, "_");
+        XLSX.writeFile(wb, `Attendance_${safeSubName}_${monthName}${matrix.year}.xlsx`);
+    };
+
+    window.exportFilteredToPDF = () => {
+        try {
+            const matrix = window.buildMatrixData();
+            if(!matrix) return;
+            
+            let meList = [...meStudents].sort((a, b) => a.id.localeCompare(b.id));
+            let eeList = [...eeStudents].sort((a, b) => a.id.localeCompare(b.id));
+            let hasEE = Object.keys(matrix.logsByDateMap).some(d => {
+                const lecture = matrix.logsByDateMap[d];
+                return (lecture.pL || []).some(p => p.id && p.id.includes("10103")) || (lecture.aL || []).some(a => a.id && a.id.includes("10103"));
+            });
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            let chunks = [];
+            
+            for (let i = 0; i < meList.length; i += 20) chunks.push({ branch: "MECHANICAL ENGINEERING (ME)", students: meList.slice(i, i + 20) });
+            if (hasEE) for (let i = 0; i < eeList.length; i += 20) chunks.push({ branch: "ELECTRICAL ENGINEERING (EE)", students: eeList.slice(i, i + 20) });
+
+            chunks.forEach((chunk, pageIndex) => {
+                if (pageIndex > 0) doc.addPage('a4', 'landscape');
+                
+                const headerRow1 = [
+                    { content: '', colSpan: 2, styles: { fillColor: [245, 245, 245] } },
+                    { content: matrix.monthDurationHeader, colSpan: matrix.totalDaysInMonth, styles: { halign: 'center', fillColor: [234, 234, 234], fontStyle: 'bold' } }
+                ];
+                const headerRow2 = ['Roll No', 'Student Name'];
+                const headerRow3 = ['', ''];
+                
+                for (let d = 1; d <= matrix.totalDaysInMonth; d++) {
+                    const dayIdx = new Date(matrix.year, matrix.month, d).getDay();
+                    headerRow2.push(matrix.weekdayNames[dayIdx]);
+                    headerRow3.push(d.toString());
+                }
+
+                const bodyRows = chunk.students.map(s => {
+                    const row = [s.id, s.name];
+                    for (let d = 1; d <= matrix.totalDaysInMonth; d++) {
+                        let statusChar = "";
+                        if (matrix.logsByDateMap[d]) {
+                            const lecture = matrix.logsByDateMap[d];
+                            if ((lecture.pL || []).map(p => p.id).includes(s.id)) statusChar = "P";
+                            else if ((lecture.aL || []).map(a => a.id).includes(s.id)) statusChar = "A";
+                        }
+                        row.push(statusChar);
+                    }
+                    return row;
+                });
+
+                const colStyles = {
+                    0: { cellWidth: 28, halign: 'left' },
+                    1: { cellWidth: 53, halign: 'left', fontStyle: 'bold' }
+                };
+                for (let d = 2; d <= matrix.totalDaysInMonth + 1; d++) {
+                    colStyles[d] = { cellWidth: 6.7, halign: 'center' };
+                }
+
+                doc.autoTable({
+                    head: [headerRow1, headerRow2, headerRow3],
+                    body: bodyRows,
+                    startY: 12,
+                    margin: { top: 12, bottom: 4, left: 4, right: 4 },
+                    styles: {
+                        fontSize: 7.8,
+                        cellPadding: 1.8,
+                        lineWidth: 0.15,
+                        lineColor: [40, 40, 40],
+                        textColor: [0, 0, 0]
+                    },
+                    headStyles: {
+                        fillColor: [245, 245, 245],
+                        textColor: [0, 0, 0],
+                        fontStyle: 'bold',
+                        halign: 'center'
+                    },
+                    columnStyles: colStyles,
+                    didDrawPage: function(data) {
+                        doc.setFontSize(10);
+                        doc.setFont(undefined, 'bold');
+                        doc.text(`SUBJECT: ${matrix.fSub.toUpperCase()} | BRANCH: ${chunk.branch}`, 148, 7, { align: 'center' });
+                    },
+                    didParseCell: function(data) {
+                        if (data.section === 'body' && data.column.index >= 2) {
+                            if (data.cell.raw === 'P') {
+                                data.cell.styles.textColor = [39, 174, 96]; 
+                                data.cell.styles.fontStyle = 'bold';
+                            } else if (data.cell.raw === 'A') {
+                                data.cell.styles.textColor = [198, 40, 40]; 
+                                data.cell.styles.fontStyle = 'bold';
+                            }
+                        }
+                        if (data.column.index >= 2) {
+                            const dayNum = parseInt(data.table.columns[data.column.index].raw || "0", 10);
+                            if (dayNum > 0) {
+                                const dayIdx = new Date(matrix.year, matrix.month, dayNum).getDay();
+                                if (dayIdx === 0) {
+                                    data.cell.styles.fillColor = [255, 235, 238]; 
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+            
+            const monthName = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][matrix.month];
+            const safeSubName = matrix.fSub.replace(/[^a-zA-Z0-9]/g, "_");
+            doc.save(`Attendance_${safeSubName}_${monthName}${matrix.year}.pdf`);
+        } catch(e) { alert("PDF Download Error: " + e.message); }
+    };
+
+    // 🔥 PWA Service Worker Registration 🔥
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service Worker Registered!', reg))
+            .catch(err => console.log('Service Worker registration failed: ', err));
+        });
+    }
+</script>
 </body>
 </html>
